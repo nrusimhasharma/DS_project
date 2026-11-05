@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinSight | Personal & MSME Loan and Credit Risk Analytics System</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand-logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div class="brand-text">
+                    <h2>FinSight</h2>
+                    <span>Risk Analytics Engine</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-house-laptop"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#customers" class="nav-item" data-tab="customers">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Customers</span>
+                </a>
+                <a href="#applications" class="nav-item" data-tab="applications">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span>Loan Queue</span>
+                    <span class="nav-badge" id="queueCountBadge">0</span>
+                </a>
+                <a href="#risk-analyzer" class="nav-item" data-tab="risk-analyzer">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Risk Engine</span>
+                </a>
+                <a href="#ds-engine" class="nav-item" data-tab="ds-engine">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <span>DS Engine Visualizer</span>
+                    <span class="ds-badge">DS Core</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="faculty-demo-card">
+                    <div class="demo-card-header">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Faculty Demo</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline-cyan btn-block" id="triggerDemoBtn">
+                        <i class="fa-solid fa-play"></i> Start Guided Demo
+                    </button>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar">RA</div>
+                    <div class="user-info">
+                        <span class="user-name">Risk Analyst</span>
+                        <span class="user-role">FinSight Core</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 id="pageTitle">Analytics Dashboard</h1>
+                    <p class="subtitle" id="pageSubtitle">Real-time credit risk statistics & loan portfolio metrics</p>
+                </div>
+
+                <div class="header-right">
+                    <div class="system-status-indicator">
+                        <span class="pulse-dot"></span>
+                        <span class="status-text">Backend Active (Flask + SQLite)</span>
+                    </div>
+                    <button class="btn btn-primary" id="openNewAppModalBtn">
+                        <i class="fa-solid fa-plus"></i> New Application
+                    </button>
+                </div>
+            </header>
+
+            <!-- Faculty Demo Stepper Banner (Collapsible) -->
+            <div class="faculty-demo-stepper-banner hidden" id="demoBanner">
+                <div class="demo-banner-header">
+                    <h3><i class="fa-solid fa-project-diagram"></i> Faculty Demonstration Workflow</h3>
+                    <button class="btn-icon" id="closeDemoBannerBtn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="demo-steps-container">
+                    <button class="demo-step-btn active" data-step="1">1. Add Customer</button>
+                    <button class="demo-step-btn" data-step="2">2. Search Hash Table O(1)</button>
+                    <button class="demo-step-btn" data-step="3">3. Create Loan</button>
+                    <button class="demo-step-btn" data-step="4">4. FIFO Queue</button>
+                    <button class="demo-step-btn" data-step="5">5. Risk Engine</button>
+                    <button class="demo-step-btn" data-step="6">6. Priority Heap</button>
+                    <button class="demo-step-btn" data-step="7">7. Linked History</button>
+                    <button class="demo-step-btn" data-step="8">8. Search BST</button>
+                    <button class="demo-step-btn" data-step="9">9. View Analytics</button>
+                </div>
+                <div class="demo-explanation-box" id="demoExplanation">
+                    <strong>Step 1:</strong> Add a new applicant record to the SQLite database and sync with the Hash Table & BST.
+                </div>
+            </div>
+
+            <!-- TAB 1: DASHBOARD -->
+            <section class="tab-content active" id="tab-dashboard">
+                <!-- Summary Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon cyan"><i class="fa-solid fa-users"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Total Customers</span>
+                            <h3 class="metric-value" id="statTotalCustomers">--</h3>
+                            <span class="metric-sub text-cyan"><i class="fa-solid fa-database"></i> Indexed in Hash Table</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon indigo"><i class="fa-solid fa-vault"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Total Loan Capital</span>
+                            <h3 class="metric-value" id="statTotalValue">--</h3>
+                            <span class="metric-sub text-indigo"><i class="fa-solid fa-arrow-trend-up"></i> Portfolio Exposure</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon purple"><i class="fa-solid fa-file-signature"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Applications Count</span>
+                            <h3 class="metric-value" id="statTotalApps">--</h3>
+                            <span class="metric-sub text-purple"><i class="fa-solid fa-layer-group"></i> Queued & Processed</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon emerald"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Approved Loans</span>
+                            <h3 class="metric-value" id="statApproved">--</h3>
+                            <span class="metric-sub text-emerald" id="statApprovalRate">--% Approval Rate</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon amber"><i class="fa-solid fa-clock"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Pending / In Review</span>
+                            <h3 class="metric-value" id="statPending">--</h3>
+                            <span class="metric-sub text-amber"><i class="fa-solid fa-bars-staggered"></i> Active FIFO Queue</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon rose"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">High Risk & Default</span>
+                            <h3 class="metric-value" id="statHighRisk">--</h3>
+                            <span class="metric-sub text-rose" id="statDefaultRate">--% Default Rate</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section Grid -->
+                <div class="charts-grid">
+                    <div class="glass-card chart-card wide">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-line"></i> Loan Performance & Application Trends</h3>
+                            <span class="card-tag">Monthly Activity</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="loanTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card chart-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-pie-chart"></i> Credit Risk Distribution</h3>
+                            <span class="card-tag">Risk Levels</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="riskDistChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card chart-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-column"></i> Approval vs Rejection Stats</h3>
+                            <span class="card-tag">Decision Ratio</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="approvalChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card chart-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-building-user"></i> Personal vs MSME Comparison</h3>
+                            <span class="card-tag">Segment Analytics</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="borrowerCompChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: CUSTOMERS -->
+            <section class="tab-content" id="tab-customers">
+                <div class="glass-card">
+                    <div class="card-header space-between">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="customerSearchInput" placeholder="Search by Name, ID, or Email (O(1) Hash Lookup)...">
+                        </div>
+                        <button class="btn btn-outline-cyan" id="openAddCustomerModalBtn">
+                            <i class="fa-solid fa-user-plus"></i> Add Customer
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer ID</th>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Monthly Income / Rev</th>
+                                    <th>Credit Score</th>
+                                    <th>Repayment %</th>
+                                    <th>Defaults</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: APPLICATIONS QUEUE -->
+            <section class="tab-content" id="tab-applications">
+                <div class="glass-card">
+                    <div class="card-header space-between">
+                        <div class="filter-pills">
+                            <button class="pill active" data-filter="ALL">All Applications</button>
+                            <button class="pill" data-filter="PENDING">Pending (Queue)</button>
+                            <button class="pill" data-filter="IN_REVIEW">In Review (Heap)</button>
+                            <button class="pill" data-filter="APPROVED">Approved</button>
+                            <button class="pill" data-filter="REJECTED">Rejected</button>
+                        </div>
+                        <div class="action-buttons-group">
+                            <button class="btn btn-sm btn-indigo" id="processFifoBtn">
+                                <i class="fa-solid fa-forward"></i> Process FIFO Queue
+                            </button>
+                            <button class="btn btn-sm btn-purple" id="processHeapBtn">
+                                <i class="fa-solid fa-crown"></i> Process Highest Priority Heap
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Loan ID</th>
+                                    <th>Customer ID</th>
+                                    <th>Loan Type</th>
+                                    <th>Amount</th>
+                                    <th>Tenure</th>
+                                    <th>Risk Score</th>
+                                    <th>Risk Level</th>
+                                    <th>Priority Score</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loansTableBody">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: RISK ENGINE -->
+            <section class="tab-content" id="tab-risk-analyzer">
+                <div class="risk-engine-grid">
+                    <!-- Form Input -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-sliders"></i> Borrower Credit Risk Assessment Form</h3>
+                        </div>
+                        <form id="riskEngineForm" class="form-grid">
+                            <div class="form-group">
+                                <label>Applicant / Business Name</label>
+                                <input type="text" id="risk_name" placeholder="e.g. Ramesh Kumar" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Borrower Type</label>
+                                <select id="risk_borrower_type">
+                                    <option value="PERSONAL">Personal Borrower</option>
+                                    <option value="MSME">MSME Enterprise</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Monthly Income / Revenue (₹)</label>
+                                <input type="number" id="risk_income" placeholder="e.g. 120000" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Existing Monthly Debt Obligations (₹)</label>
+                                <input type="number" id="risk_debt" placeholder="e.g. 20000" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Requested Loan Amount (₹)</label>
+                                <input type="number" id="risk_amount" placeholder="e.g. 500000" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Credit Bureau Score (300 - 900)</label>
+                                <input type="number" id="risk_credit_score" placeholder="e.g. 750" min="300" max="900" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Historical Repayment Rate (%)</label>
+                                <input type="number" id="risk_repayment_rate" placeholder="e.g. 95" min="0" max="100" value="95">
+                            </div>
+                            <div class="form-group">
+                                <label>Previous Defaults Count</label>
+                                <input type="number" id="risk_defaults" placeholder="e.g. 0" min="0" value="0">
+                            </div>
+                            <div class="form-group full-width">
+                                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                                    <i class="fa-solid fa-calculator"></i> Run Credit Risk Analysis Engine
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Risk Output Display -->
+                    <div class="glass-card risk-result-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-pie"></i> Risk Evaluation Output</h3>
+                        </div>
+                        <div class="risk-output-body" id="riskOutputContainer">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-shield-cat"></i>
+                                <p>Fill out the borrower details on the left and click <strong>"Run Credit Risk Analysis Engine"</strong> to generate a transparent score breakdown.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: DATA STRUCTURES ENGINE VISUALIZER -->
+            <section class="tab-content" id="tab-ds-engine">
+                <div class="ds-controls-bar">
+                    <h2><i class="fa-solid fa-microchip"></i> Real-time Data Structures Inspector</h2>
+                    <div class="ds-tab-buttons">
+                        <button class="ds-pill active" data-ds="hash-table">Hash Table</button>
+                        <button class="ds-pill" data-ds="queue">FIFO Queue</button>
+                        <button class="ds-pill" data-ds="priority-queue">Max-Heap Priority Queue</button>
+                        <button class="ds-pill" data-ds="bst">Binary Search Tree (BST)</button>
+                    </div>
+                </div>
+
+                <!-- DS Panel 1: Hash Table -->
+                <div class="ds-panel active" id="ds-hash-table">
+                    <div class="glass-card">
+                        <div class="card-header space-between">
+                            <div>
+                                <h3>Customer & Loan Hash Table (Separate Chaining)</h3>
+                                <p class="card-subtitle">Array of Buckets with Linked List chains achieving O(1) average lookup time.</p>
+                            </div>
+                            <div class="ds-stats-strip" id="htStatsStrip">
+                                <!-- Capacity, items, load factor -->
+                            </div>
+                        </div>
+
+                        <div class="ds-action-form">
+                            <input type="text" id="ht_key_input" placeholder="Customer ID (e.g. CUST-1001)">
+                            <button class="btn btn-sm btn-cyan" id="htSearchBtn"><i class="fa-solid fa-magnifying-glass"></i> O(1) Search</button>
+                            <button class="btn btn-sm btn-rose" id="htDeleteBtn"><i class="fa-solid fa-trash"></i> Delete Key</button>
+                        </div>
+
+                        <div class="hash-table-buckets-visualizer" id="htVisualizer">
+                            <!-- Bucket buckets -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DS Panel 2: Queue -->
+                <div class="ds-panel" id="ds-queue">
+                    <div class="glass-card">
+                        <div class="card-header space-between">
+                            <div>
+                                <h3>FIFO Application Processing Queue</h3>
+                                <p class="card-subtitle">First-In-First-Out node sequence with Front and Rear pointers.</p>
+                            </div>
+                            <div class="ds-action-form">
+                                <button class="btn btn-sm btn-emerald" id="queueEnqueueBtn"><i class="fa-solid fa-plus"></i> Enqueue Sample App</button>
+                                <button class="btn btn-sm btn-rose" id="queueDequeueBtn"><i class="fa-solid fa-minus"></i> Dequeue Front App</button>
+                            </div>
+                        </div>
+
+                        <div class="queue-pipeline-visualizer" id="queueVisualizer">
+                            <!-- Queue node chain -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DS Panel 3: Priority Queue (Max Heap) -->
+                <div class="ds-panel" id="ds-priority-queue">
+                    <div class="glass-card">
+                        <div class="card-header space-between">
+                            <div>
+                                <h3>Max-Heap Priority Queue (Manual Risk Review)</h3>
+                                <p class="card-subtitle">Array-backed Binary Max-Heap structured by Priority Score = f(Risk, Amount, Urgency).</p>
+                            </div>
+                            <div class="ds-action-form">
+                                <button class="btn btn-sm btn-purple" id="heapInsertBtn"><i class="fa-solid fa-arrow-up-right-dots"></i> Insert High Risk App</button>
+                                <button class="btn btn-sm btn-amber" id="heapExtractBtn"><i class="fa-solid fa-crown"></i> Extract Max Priority Node</button>
+                            </div>
+                        </div>
+
+                        <div class="heap-visualizer" id="heapVisualizer">
+                            <!-- Heap elements -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DS Panel 4: BST -->
+                <div class="ds-panel" id="ds-bst">
+                    <div class="glass-card">
+                        <div class="card-header space-between">
+                            <div>
+                                <h3>Credit Score Binary Search Tree (BST)</h3>
+                                <p class="card-subtitle">Binary Search Tree ordering customers by Credit Score (300-900).</p>
+                            </div>
+                            <div class="ds-action-form">
+                                <input type="number" id="bst_score_input" placeholder="Credit Score (e.g. 750)">
+                                <button class="btn btn-sm btn-cyan" id="bstSearchBtn"><i class="fa-solid fa-magnifying-glass"></i> Search Score</button>
+                                <button class="btn btn-sm btn-indigo" id="bstInorderBtn"><i class="fa-solid fa-list-ol"></i> In-Order Traversal</button>
+                            </div>
+                        </div>
+
+                        <div class="bst-tree-visualizer" id="bstVisualizer">
+                            <!-- BST rendered tree -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: New Loan Application -->
+    <div class="modal-backdrop" id="newAppModal">
+        <div class="modal-glass">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-circle-plus"></i> Submit New Loan Application</h3>
+                <button class="btn-icon modal-close" id="closeNewAppModalBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="newLoanForm" class="modal-body form-grid">
+                <div class="form-group">
+                    <label>Applicant Name *</label>
+                    <input type="text" id="app_name" placeholder="e.g. Vikram Sharma" required>
+                </div>
+                <div class="form-group">
+                    <label>Borrower Type *</label>
+                    <select id="app_borrower_type">
+                        <option value="PERSONAL">Personal</option>
+                        <option value="MSME">MSME</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Loan Type *</label>
+                    <select id="app_loan_type">
+                        <option value="Personal Loan">Personal Loan</option>
+                        <option value="Home Improvement">Home Improvement</option>
+                        <option value="Vehicle Purchase">Vehicle Purchase</option>
+                        <option value="Working Capital">MSME Working Capital</option>
+                        <option value="Equipment Financing">MSME Equipment Financing</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Requested Loan Amount (₹) *</label>
+                    <input type="number" id="app_loan_amount" placeholder="e.g. 500000" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Monthly Income / Revenue (₹) *</label>
+                    <input type="number" id="app_income" placeholder="e.g. 100000" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Existing Debt (₹)</label>
+                    <input type="number" id="app_debt" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Credit Score (300-900) *</label>
+                    <input type="number" id="app_credit_score" value="740" min="300" max="900" required>
+                </div>
+                <div class="form-group">
+                    <label>Repayment Rate (%)</label>
+                    <input type="number" id="app_repayment_rate" value="95" min="0" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Previous Defaults</label>
+                    <input type="number" id="app_defaults" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Tenure (Months)</label>
+                    <input type="number" id="app_tenure" value="24" min="6" max="120">
+                </div>
+                <div class="modal-footer full-width">
+                    <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Submit & Analyze</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Add Customer -->
+    <div class="modal-backdrop" id="addCustomerModal">
+        <div class="modal-glass">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-plus"></i> Add New Customer</h3>
+                <button class="btn-icon modal-close" id="closeAddCustomerModalBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="addCustomerForm" class="modal-body form-grid">
+                <div class="form-group">
+                    <label>Full Name / Business Name *</label>
+                    <input type="text" id="cust_name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" id="cust_email" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="cust_phone" value="+91 98765 43210">
+                </div>
+                <div class="form-group">
+                    <label>Borrower Type</label>
+                    <select id="cust_borrower_type">
+                        <option value="PERSONAL">Personal</option>
+                        <option value="MSME">MSME</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Monthly Income / Revenue (₹)</label>
+                    <input type="number" id="cust_income" value="95000" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Credit Score (300-900) *</label>
+                    <input type="number" id="cust_credit_score" value="720" min="300" max="900" required>
+                </div>
+                <div class="modal-footer full-width">
+                    <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                    <button type="submit" class="btn btn-cyan"><i class="fa-solid fa-save"></i> Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Customer Loan History (Linked List View) -->
+    <div class="modal-backdrop" id="customerHistoryModal">
+        <div class="modal-glass modal-lg">
+            <div class="modal-header">
+                <h3 id="historyModalTitle"><i class="fa-solid fa-link"></i> Customer History Linked List</h3>
+                <button class="btn-icon modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="history-linked-list-view" id="linkedListHistoryContainer">
+                    <!-- Linked List Node Chain -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

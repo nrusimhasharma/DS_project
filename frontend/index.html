@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+  <title>FinSight | Personal &amp; MSME Loan Risk Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'tertiary-container': '#00a572',
+            'inverse-primary': '#0059c6',
+            'surface-bright': '#2c3a4c',
+            'surface-container-lowest': '#010f1f',
+            'surface-tint': '#afc6ff',
+            'on-background': '#d4e4fa',
+            'inverse-on-surface': '#233143',
+            'on-primary-fixed': '#001a43',
+            'primary': '#afc6ff',
+            'on-primary-container': '#00275f',
+            'on-primary-fixed-variant': '#004398',
+            'on-primary': '#002d6c',
+            'background': '#051424',
+            'surface-container-high': '#1c2b3c',
+            'on-error': '#690005',
+            'surface': '#051424',
+            'on-tertiary-fixed': '#002114',
+            'outline': '#8c909f',
+            'outline-variant': '#424753',
+            'tertiary-fixed-dim': '#34e0a0',
+            'surface-container-highest': '#273647',
+            'on-surface-variant': '#c2c6d6',
+            'tertiary': '#34e0a0',
+            'on-tertiary-fixed-variant': '#005237',
+            'on-surface': '#d4e4fa',
+            'tertiary-fixed': '#5cfdbb',
+            'primary-fixed': '#d9e2ff',
+            'primary-container': '#528dff',
+            'surface-container': '#122131',
+            'on-tertiary-container': '#00311f',
+            'surface-container-low': '#0d1c2d',
+            'on-secondary': '#00363f',
+            'secondary-container': '#00bfda',
+            'surface-variant': '#273647',
+            'on-tertiary': '#003824',
+            'on-secondary-fixed': '#001f25',
+            'on-secondary-container': '#004854',
+            'surface-dim': '#051424',
+            'on-secondary-fixed-variant': '#004e5b',
+            'error': '#ffb4ab',
+            'primary-fixed-dim': '#afc6ff',
+            'secondary-fixed-dim': '#40d8f4',
+            'inverse-surface': '#d4e4fa',
+            'error-container': '#93000a',
+            'secondary': '#45dbf7',
+            'on-error-container': '#ffdad6',
+            'secondary-fixed': '#a6eeff'
+          },
+          fontFamily: {
+            sans: ['Geist', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+        background-color: #051424;
+        font-family: 'Geist', sans-serif;
+      }
+      body { overscroll-behavior: none; }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #051424; }
+    ::-webkit-scrollbar-thumb { background: #1c2b3c; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #273647; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface flex flex-col min-h-screen antialiased selection:bg-primary-container selection:text-white">
+
+  <!-- TOP HEADER -->
+  <header class="fixed top-0 inset-x-0 z-40 bg-surface-container-lowest/85 backdrop-blur-xl border-b border-surface-container-high/40 pt-safe">
+    <div class="h-16 px-4 md:px-8 flex items-center justify-between max-w-7xl mx-auto w-full">
+      <div class="flex items-center gap-3">
+        <button id="menuToggleBtn" class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" type="button" aria-label="Toggle navigation drawer">
+          <span class="material-symbols-outlined text-2xl">menu</span>
+        </button>
+        <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('dashboard')">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary-container to-secondary flex items-center justify-center text-surface-container-lowest font-mono font-bold shadow-[0_0_12px_rgba(82,141,255,0.4)]">
+            F
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold tracking-tight text-lg text-on-surface">FinSight</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-container-high text-secondary border border-outline-variant/30 font-medium">MSME</span>
+            </div>
+            <span class="text-[11px] text-on-surface-variant hidden sm:inline leading-none">Personal &amp; MSME Loan Risk Engine</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions & Status -->
+      <div class="flex items-center gap-2">
+        <div id="backendStatusHeader" class="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-xs text-on-surface-variant border border-outline-variant/20">
+          <span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+          <span class="font-mono text-[11px]" id="backendStatusLabel">Flask Backend: Connected</span>
+        </div>
+
+        <button onclick="openNewAppModal()" class="h-9 px-3 flex items-center gap-1.5 rounded-lg bg-primary-container hover:bg-primary-container/80 text-white font-medium text-xs shadow-[0_0_16px_rgba(82,141,255,0.3)] transition-all active:scale-95" type="button">
+          <span class="material-symbols-outlined text-base">add</span>
+          <span class="hidden sm:inline">New Application</span>
+        </button>
+
+        <button onclick="refreshAllData()" title="Sync Backend Data" class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+          <span class="material-symbols-outlined text-lg">refresh</span>
+        </button>
+
+        <div class="flex items-center gap-2 pl-2 border-l border-surface-container-high">
+          <div class="w-8 h-8 rounded-full bg-surface-container-highest ring-1 ring-primary/30 flex items-center justify-center font-mono text-xs font-semibold text-primary">
+            NS
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION DRAWER BACKDROP -->
+  <div id="drawer-backdrop" class="fixed inset-0 bg-surface-container-lowest/80 backdrop-blur-sm z-50 hidden transition-opacity duration-300" onclick="toggleDrawer(false)"></div>
+
+  <!-- NAVIGATION DRAWER -->
+  <aside id="drawer-nav" class="fixed inset-y-0 left-0 w-80 max-w-[85vw] bg-surface-container-lowest z-50 flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-in-out shadow-[0_0_30px_rgba(0,0,0,0.8)] border-r border-surface-container-high/40">
+    <div class="flex flex-col">
+      <div class="p-5 pt-safe flex items-center justify-between border-b border-surface-container-high/30">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary-container to-secondary flex items-center justify-center text-surface-container-lowest font-mono font-bold">
+            F
+          </div>
+          <div>
+            <h2 class="font-bold text-base text-on-surface">FinSight Portal</h2>
+            <p class="text-[10px] text-on-surface-variant">Data Structures &amp; Risk Analytics</p>
+          </div>
+        </div>
+        <button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" onclick="toggleDrawer(false)" type="button">
+          <span class="material-symbols-outlined text-xl">close</span>
+        </button>
+      </div>
+
+      <!-- Backend Connection Badge -->
+      <div class="px-5 py-3">
+        <div id="drawerConnCard" class="p-3 rounded-lg bg-surface-container-high/60 border border-outline-variant/30 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span id="drawerConnDot" class="w-2.5 h-2.5 rounded-full bg-tertiary animate-pulse"></span>
+            <div class="flex flex-col">
+              <span id="drawerConnTitle" class="text-xs font-mono font-medium text-tertiary">Flask Backend: Connected</span>
+              <span id="drawerConnSub" class="text-[10px] text-on-surface-variant">Port 5000 • In-Memory DS Active</span>
+            </div>
+          </div>
+          <button onclick="refreshAllData()" class="text-on-surface-variant hover:text-primary p-1">
+            <span class="material-symbols-outlined text-base">sync</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex flex-col px-3 gap-1 mt-1">
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-container-high text-primary font-medium text-sm transition-colors text-left w-full">
+          <span class="material-symbols-outlined text-xl">analytics</span>
+          <span>Dashboard &amp; Overview</span>
+        </button>
+        <button onclick="switchTab('applications')" data-nav="applications" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-medium text-sm transition-colors text-left w-full">
+          <span class="material-symbols-outlined text-xl">folder_shared</span>
+          <span class="flex-1">Loan Applications</span>
+          <span id="drawerAppCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-surface-container text-secondary">0</span>
+        </button>
+        <button onclick="switchTab('risk-engine')" data-nav="risk-engine" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-medium text-sm transition-colors text-left w-full">
+          <span class="material-symbols-outlined text-xl">tune</span>
+          <span>Algorithmic Risk Engine</span>
+        </button>
+        <button onclick="switchTab('data-structures')" data-nav="data-structures" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-medium text-sm transition-colors text-left w-full">
+          <span class="material-symbols-outlined text-xl">account_tree</span>
+          <span>Data Structures Inspector</span>
+        </button>
+        <button onclick="switchTab('customers')" data-nav="customers" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-medium text-sm transition-colors text-left w-full">
+          <span class="material-symbols-outlined text-xl">groups</span>
+          <span class="flex-1">Borrowers &amp; MSME</span>
+          <span id="drawerCustCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-surface-container text-primary">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="p-5 pb-safe bg-surface-container-low border-t border-surface-container-high/30 flex flex-col gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-primary-container/20 border border-primary/40 flex items-center justify-center font-mono font-bold text-primary text-xs">
+          FS
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xs font-semibold text-on-surface">FinSight Underwriting</span>
+          <span class="text-[10px] text-secondary font-mono">Academic Project Review</span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1 pt-2 border-t border-surface-container-high/40 text-[11px]">
+        <span class="text-[10px] uppercase tracking-wider text-outline font-semibold">Engineering Team</span>
+        <div class="flex justify-between text-on-surface-variant">
+          <span>Nrusimha</span>
+          <span class="font-mono text-outline">2420030114</span>
+        </div>
+        <div class="flex justify-between text-on-surface-variant">
+          <span>Surya Reddy</span>
+          <span class="font-mono text-outline">2420030786</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEW CONTAINER -->
+  <main class="flex-1 w-full pt-16 pb-20 max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: DASHBOARD -->
+    <!-- ========================================== -->
+    <section id="view-dashboard" class="view-content flex flex-col gap-6 pt-4">
+
+      <!-- 1. Welcome & Telemetry Banner -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-secondary text-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
+            <span>Personal &amp; MSME Loan Risk Analytics • DS Core</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant text-xs">
+            <span class="material-symbols-outlined text-sm text-primary">calendar_today</span>
+            <span id="currentDateDisplay" class="font-mono text-[11px]">FY 2026 Live Pipeline</span>
+          </div>
+        </div>
+
+        <div class="p-5 md:p-6 rounded-2xl bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low border border-surface-container-high/60 shadow-lg relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-primary-container/15 blur-3xl pointer-events-none"></div>
+          <div class="flex flex-col gap-2 relative z-10 max-w-2xl">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-2xl">insights</span>
+              <h1 class="text-xl md:text-2xl font-bold text-on-surface tracking-tight">Financial Intelligence at a Glance</h1>
+            </div>
+            <p class="text-sm text-on-surface-variant leading-relaxed">
+              Real-time personal and MSME loan telemetry, underwriting heuristics, and in-memory Data Structure queues operating over SQLite persistence.
+            </p>
+          </div>
+          <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2 pt-3 border-t border-surface-container-high/60">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full bg-tertiary"></div>
+              <span class="text-xs text-on-surface-variant">Scoring Pipeline: <strong class="text-tertiary font-mono">Active</strong></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-on-surface-variant">Hash Table Lookups: <strong class="text-on-surface font-mono">O(1) Avg</strong></span>
+            </div>
+            <div class="flex items-center gap-2 col-span-2 sm:col-span-1">
+              <span class="text-xs text-on-surface-variant">Priority Heap: <strong class="text-secondary font-mono" id="priorityQueueCountTag">0 Urgent</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Four Key Metric KPI Cards (2x2 Grid) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Card 1: Total Applications -->
+        <div class="p-4 rounded-xl bg-surface-container border border-surface-container-high/40 flex flex-col justify-between gap-2 shadow-sm hover:border-primary/40 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-on-surface-variant">Applications</span>
+            <div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-base">assignment</span>
+            </div>
+          </div>
+          <div class="flex flex-col">
+            <span id="kpiTotalApps" class="text-2xl font-bold font-mono text-on-surface tracking-tight">--</span>
+            <div class="flex items-center gap-1 mt-0.5">
+              <span class="material-symbols-outlined text-xs text-tertiary">trending_up</span>
+              <span class="text-xs text-tertiary font-semibold font-mono" id="kpiAppRate">+100%</span>
+              <span class="text-[10px] text-on-surface-variant">all loans</span>
+            </div>
+          </div>
+          <!-- Mini sparkline -->
+          <div class="w-full h-5 mt-1">
+            <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 20">
+              <path d="M 0,16 Q 20,12 40,14 T 70,6 T 100,2" fill="none" stroke="#afc6ff" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Card 2: Pending Reviews -->
+        <div class="p-4 rounded-xl bg-surface-container border border-surface-container-high/40 flex flex-col justify-between gap-2 shadow-sm hover:border-secondary/40 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-on-surface-variant">Pending Queue</span>
+            <div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-secondary">
+              <span class="material-symbols-outlined text-base">pending_actions</span>
+            </div>
+          </div>
+          <div class="flex flex-col">
+            <span id="kpiPendingQueue" class="text-2xl font-bold font-mono text-on-surface tracking-tight">--</span>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+              <span class="text-xs text-on-surface-variant truncate">In FIFO / Heap queue</span>
+            </div>
+          </div>
+          <div class="flex items-end gap-1 w-full h-5 pt-1">
+            <div class="w-1/5 bg-secondary/30 h-2 rounded-t"></div>
+            <div class="w-1/5 bg-secondary/40 h-3 rounded-t"></div>
+            <div class="w-1/5 bg-secondary/60 h-4 rounded-t"></div>
+            <div class="w-1/5 bg-secondary/80 h-3 rounded-t"></div>
+            <div class="w-1/5 bg-secondary h-full rounded-t shadow-[0_0_8px_rgba(69,219,247,0.4)]"></div>
+          </div>
+        </div>
+
+        <!-- Card 3: Low-Risk Ratio -->
+        <div class="p-4 rounded-xl bg-surface-container border border-surface-container-high/40 flex flex-col justify-between gap-2 shadow-sm hover:border-tertiary/40 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-on-surface-variant">Low-Risk Ratio</span>
+            <div class="w-8 h-8 rounded-lg bg-tertiary/15 flex items-center justify-center text-tertiary">
+              <span class="material-symbols-outlined text-base">verified_user</span>
+            </div>
+          </div>
+          <div class="flex flex-col">
+            <span id="kpiLowRiskRatio" class="text-2xl font-bold font-mono text-tertiary tracking-tight">--%</span>
+            <span class="text-xs text-on-surface-variant mt-0.5 truncate">Of assessed portfolio</span>
+          </div>
+          <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden mt-1">
+            <div id="kpiLowRiskBar" class="bg-tertiary h-full rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(52,224,160,0.5)]" style="width: 50%;"></div>
+          </div>
+        </div>
+
+        <!-- Card 4: Total Sanction Capital -->
+        <div class="p-4 rounded-xl bg-surface-container border border-surface-container-high/40 flex flex-col justify-between gap-2 shadow-sm hover:border-primary-container/40 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-on-surface-variant">Portfolio Capital</span>
+            <div class="w-8 h-8 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary-container">
+              <span class="material-symbols-outlined text-base">account_balance</span>
+            </div>
+          </div>
+          <div class="flex flex-col">
+            <span id="kpiTotalCapital" class="text-2xl font-bold font-mono text-on-surface tracking-tight">₹--</span>
+            <div class="flex items-center gap-1 mt-0.5">
+              <span class="material-symbols-outlined text-xs text-tertiary">trending_up</span>
+              <span class="text-xs text-on-surface-variant" id="kpiAvgTicket">Avg ticket: ₹--</span>
+            </div>
+          </div>
+          <div class="w-full h-5 mt-1">
+            <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 20">
+              <path d="M 0,18 Q 30,12 50,15 T 80,7 T 100,3" fill="none" stroke="#528dff" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Charts Grid (Velocity Trend + Risk Donut) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Velocity Trend Chart -->
+        <div class="p-5 rounded-xl bg-surface-container border border-surface-container-high/40 shadow-sm flex flex-col gap-4 lg:col-span-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-semibold text-base text-on-surface">Application Trends &amp; Velocity</h3>
+              <p class="text-xs text-on-surface-variant">Real-time throughput and status distribution</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+              <span class="text-xs text-on-surface font-mono">Approved</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-secondary ml-2"></span>
+              <span class="text-xs text-on-surface font-mono">Pending</span>
+            </div>
+          </div>
+          <div class="w-full h-52 relative">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Risk Distribution Donut -->
+        <div class="p-5 rounded-xl bg-surface-container border border-surface-container-high/40 shadow-sm flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-semibold text-base text-on-surface">Credit Risk Distribution</h3>
+              <p class="text-xs text-on-surface-variant">Active borrower risk tiers</p>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant">pie_chart</span>
+          </div>
+
+          <div class="flex flex-col items-center justify-center relative my-auto">
+            <div class="relative w-40 h-40">
+              <canvas id="riskDonutChart"></canvas>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span class="text-[10px] uppercase font-mono text-on-surface-variant">Assessed</span>
+                <span id="donutCenterCount" class="text-xl font-bold font-mono text-on-surface">0</span>
+                <span class="text-[10px] text-secondary">Borrowers</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legend Pills -->
+          <div class="flex flex-col gap-2 pt-2 border-t border-surface-container-high/50 text-xs">
+            <div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                <span>Low Risk (0-49)</span>
+              </div>
+              <span id="legendLowRisk" class="font-mono font-semibold text-tertiary">--%</span>
+            </div>
+            <div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-secondary"></span>
+                <span>Medium Risk (50-79)</span>
+              </div>
+              <span id="legendMedRisk" class="font-mono font-semibold text-secondary">--%</span>
+            </div>
+            <div class="flex items-center justify-between p-1.5 rounded-lg bg-surface-container-low">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-error"></span>
+                <span>High Risk (80+)</span>
+              </div>
+              <span id="legendHighRisk" class="font-mono font-semibold text-error">--%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Recent Applications Stream -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-on-surface">Recent Applications</h2>
+            <p class="text-xs text-on-surface-variant">Live borrower triage list &amp; decision pipeline</p>
+          </div>
+          <button onclick="switchTab('applications')" class="text-xs font-medium text-primary hover:text-white flex items-center gap-1">
+            <span>View All Applications</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </button>
+        </div>
+
+        <!-- Search & Filter Band -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-lg">search</span>
+            <input id="dashSearchInput" oninput="filterDashboardLoans()" class="w-full pl-9 pr-4 py-2 rounded-lg bg-surface-container-lowest text-on-surface placeholder:text-outline text-xs focus:outline-none focus:ring-1 focus:ring-primary border border-surface-container-high/40" placeholder="Search applicant, loan ID, MSME entity..." type="text"/>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <button onclick="setDashFilter('ALL')" id="filterBtnAll" class="dash-filter-btn px-3 py-1.5 rounded-full bg-primary text-on-primary text-xs font-medium flex-shrink-0">
+              All
+            </button>
+            <button onclick="setDashFilter('HIGH')" id="filterBtnHigh" class="dash-filter-btn px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface text-xs font-medium flex-shrink-0">
+              High Priority
+            </button>
+            <button onclick="setDashFilter('PENDING')" id="filterBtnPending" class="dash-filter-btn px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface text-xs font-medium flex-shrink-0">
+              Pending Review
+            </button>
+            <button onclick="setDashFilter('MSME')" id="filterBtnMsme" class="dash-filter-btn px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface text-xs font-medium flex-shrink-0">
+              MSME Only
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Cards Stream Container -->
+        <div id="dashLoansContainer" class="flex flex-col gap-2.5">
+          <div class="p-8 text-center text-on-surface-variant text-xs">Loading loan applications from backend...</div>
+        </div>
+      </div>
+
+      <!-- 5. Quick CTA / Shortcut Banner -->
+      <div class="p-5 rounded-xl bg-gradient-to-r from-surface-container-high via-surface-container to-surface-container-lowest border border-surface-container-high/60 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-primary-container/20 text-primary border border-primary/30 flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-2xl">tune</span>
+          </div>
+          <div class="flex flex-col">
+            <h3 class="font-bold text-base text-on-surface">Algorithmic Risk Engine Simulator</h3>
+            <p class="text-xs text-on-surface-variant">Run custom risk weights, test MSME balance sheets, and inspect Data Structure states.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchTab('risk-engine')" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold text-xs hover:bg-primary/90 transition-all flex items-center gap-1.5">
+            <span>Run Assessment</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </button>
+          <button onclick="switchTab('data-structures')" class="px-4 py-2 rounded-lg bg-surface-container-highest text-on-surface hover:text-primary font-medium text-xs transition-colors">
+            View DSA
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: LOAN APPLICATIONS & QUEUES -->
+    <!-- ========================================== -->
+    <section id="view-applications" class="view-content hidden flex flex-col gap-6 pt-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h1 class="text-2xl font-bold text-on-surface">Loan Applications &amp; Queues</h1>
+          <p class="text-xs text-on-surface-variant">Real-time FIFO Application Queue and Max-Heap Priority review pipeline</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openNewAppModal()" class="px-3.5 py-2 rounded-lg bg-primary-container text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+            <span class="material-symbols-outlined text-sm">add</span>
+            <span>New Application</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Queue Cards (FIFO vs Priority Heap) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- FIFO Application Queue -->
+        <div class="p-5 rounded-xl bg-surface-container border border-surface-container-high/50 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-secondary">swap_calls</span>
+              <div>
+                <h3 class="font-bold text-sm text-on-surface">Standard FIFO Queue</h3>
+                <p class="text-[11px] text-on-surface-variant">First-In First-Out pipeline</p>
+              </div>
+            </div>
+            <span id="fifoQueueCountBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-surface-container-highest text-secondary">0 in queue</span>
+          </div>
+          <div class="text-xs text-on-surface-variant bg-surface-container-low p-3 rounded-lg border border-surface-container-high/30">
+            <div class="flex justify-between mb-1">
+              <span>Next up for triage:</span>
+              <span id="fifoNextUpLoan" class="font-mono font-semibold text-on-surface">None</span>
+            </div>
+            <p class="text-[11px] text-outline">Processed strictly in arrival order (Front to Rear pointer chain).</p>
+          </div>
+          <button onclick="processFifoQueue()" class="w-full py-2 rounded-lg bg-surface-container-highest hover:bg-surface-container-high text-secondary hover:text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors">
+            <span class="material-symbols-outlined text-sm">play_arrow</span>
+            <span>Process Next Application (Dequeue)</span>
+          </button>
+        </div>
+
+        <!-- Binary Max-Heap Priority Queue -->
+        <div class="p-5 rounded-xl bg-surface-container border border-surface-container-high/50 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">priority_high</span>
+              <div>
+                <h3 class="font-bold text-sm text-on-surface">Priority Queue (Max-Heap)</h3>
+                <p class="text-[11px] text-on-surface-variant">Urgent risk &amp; high-ticket review</p>
+              </div>
+            </div>
+            <span id="priorityHeapCountBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-surface-container-highest text-primary">0 in heap</span>
+          </div>
+          <div class="text-xs text-on-surface-variant bg-surface-container-low p-3 rounded-lg border border-surface-container-high/30">
+            <div class="flex justify-between mb-1">
+              <span>Top Root Priority:</span>
+              <span id="priorityHeapMaxVal" class="font-mono font-semibold text-primary">Score: --</span>
+            </div>
+            <p class="text-[11px] text-outline">Ranked dynamically by f(Risk Score, Loan Amount, Urgency) in O(log n).</p>
+          </div>
+          <button onclick="processPriorityHeap()" class="w-full py-2 rounded-lg bg-primary-container hover:bg-primary-container/80 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors">
+            <span class="material-symbols-outlined text-sm">bolt</span>
+            <span>Extract Max &amp; Expedite Review</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Applications Full Table -->
+      <div class="p-5 rounded-xl bg-surface-container border border-surface-container-high/50 flex flex-col gap-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-base text-on-surface">All Loan Records</h3>
+          <div class="flex items-center gap-2">
+            <select id="appsStatusFilter" onchange="filterAllLoansTable()" class="bg-surface-container-lowest text-on-surface border border-surface-container-high/50 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none">
+              <option value="ALL">All Statuses</option>
+              <option value="PENDING">Pending</option>
+              <option value="IN_REVIEW">In Review</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-on-surface-variant">
+            <thead class="text-[10px] uppercase font-mono tracking-wider bg-surface-container-low text-outline border-b border-surface-container-high/40">
+              <tr>
+                <th class="p-3">Loan ID</th>
+                <th class="p-3">Applicant / Customer</th>
+                <th class="p-3">Type</th>
+                <th class="p-3">Amount</th>
+                <th class="p-3">Risk Level</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Underwriting Actions</th>
+              </tr>
+            </thead>
+            <tbody id="allLoansTableBody" class="divide-y divide-surface-container-high/30 font-sans">
+              <tr><td colspan="7" class="p-6 text-center text-on-surface-variant">Loading loans...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: ALGORITHMIC RISK ENGINE -->
+    <!-- ========================================== -->
+    <section id="view-risk-engine" class="view-content hidden flex flex-col gap-6 pt-4">
+      <div>
+        <h1 class="text-2xl font-bold text-on-surface">Algorithmic Risk Engine</h1>
+        <p class="text-xs text-on-surface-variant">Rule-based multi-factor credit risk evaluation matrix and debt-to-income analysis</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Input Form (7 cols) -->
+        <div class="lg:col-span-7 p-6 rounded-xl bg-surface-container border border-surface-container-high/50 flex flex-col gap-4">
+          <div class="flex items-center justify-between pb-2 border-b border-surface-container-high/40">
+            <h3 class="font-bold text-sm text-on-surface">Applicant Financial Profile</h3>
+            <span class="text-[11px] font-mono text-secondary">Live Heuristics</span>
+          </div>
+
+          <!-- Quick Select Existing Customer -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-medium text-on-surface-variant">Load Existing Borrower (Hash Table O(1)):</label>
+            <select id="riskCustomerSelect" onchange="populateRiskFromCustomer()" class="w-full bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-primary focus:outline-none">
+              <option value="">-- Or enter custom values below --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Borrower Type -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs text-on-surface-variant">Borrower Type</label>
+              <select id="riskBorrowerType" class="bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 text-xs">
+                <option value="PERSONAL">Personal Individual</option>
+                <option value="MSME">MSME Enterprise</option>
+              </select>
+            </div>
+
+            <!-- Credit Score -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex justify-between">
+                <label class="text-xs text-on-surface-variant">Credit Score (CIBIL)</label>
+                <span id="riskScoreBadge" class="text-xs font-mono font-bold text-tertiary">750</span>
+              </div>
+              <input id="riskCreditScore" type="number" min="300" max="900" value="750" class="bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 text-xs font-mono">
+            </div>
+
+            <!-- Monthly Income / Revenue -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs text-on-surface-variant">Monthly Income / Revenue (₹)</label>
+              <input id="riskIncome" type="number" value="85000" class="bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 text-xs font-mono">
+            </div>
+
+            <!-- Existing Debt -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs text-on-surface-variant">Existing Monthly Debt (₹)</label>
+              <input id="riskExistingDebt" type="number" value="15000" class="bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 text-xs font-mono">
+            </div>
+
+            <!-- Repayment History Rate -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs text-on-surface-variant">Repayment Rate (%)</label>
+              <input id="riskRepaymentRate" type="number" min="0" max="100" value="95" class="bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 text-xs font-mono">
+            </div>
+
+            <!-- Previous Defaults -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs text-on-surface-variant">Previous Defaults</label>
+              <select id="riskPreviousDefaults" class="bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 text-xs font-mono">
+                <option value="0">0 Defaults</option>
+                <option value="1">1 Default</option>
+                <option value="2">2+ Defaults</option>
+              </select>
+            </div>
+
+            <!-- Requested Loan Amount -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs text-on-surface-variant">Loan Amount (₹)</label>
+              <input id="riskLoanAmount" type="number" value="500000" class="bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 text-xs font-mono">
+            </div>
+
+            <!-- Tenure -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs text-on-surface-variant">Tenure (Months)</label>
+              <input id="riskTenure" type="number" value="24" class="bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 text-xs font-mono">
+            </div>
+          </div>
+
+          <button onclick="calculateLiveRisk()" class="w-full mt-2 py-3 rounded-lg bg-primary hover:bg-primary-fixed-dim text-on-primary font-semibold text-xs tracking-wide shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">speed</span>
+            <span>Compute Risk &amp; Underwriting Decision</span>
+          </button>
+        </div>
+
+        <!-- Evaluation Results (5 cols) -->
+        <div class="lg:col-span-5 p-6 rounded-xl bg-surface-container border border-surface-container-high/50 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between pb-2 border-b border-surface-container-high/40">
+            <h3 class="font-bold text-sm text-on-surface">Underwriting Recommendation</h3>
+            <span id="riskVerdictBadge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-tertiary/20 text-tertiary font-semibold">APPROVE</span>
+          </div>
+
+          <!-- Big Gauge Score -->
+          <div class="flex flex-col items-center justify-center p-4 bg-surface-container-low rounded-xl border border-surface-container-high/30">
+            <span class="text-xs font-mono uppercase text-on-surface-variant tracking-wider">Composite Risk Score</span>
+            <div class="flex items-baseline gap-1 my-1">
+              <span id="riskResultScore" class="text-5xl font-extrabold font-mono text-tertiary">87</span>
+              <span class="text-sm text-outline font-mono">/ 100</span>
+            </div>
+            <span id="riskResultTier" class="text-xs font-semibold text-tertiary uppercase tracking-wider">LOW RISK</span>
+          </div>
+
+          <!-- Ratio & Metrics -->
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-lg bg-surface-container-low border border-surface-container-high/30">
+              <span class="text-[10px] text-outline uppercase font-mono">Debt-to-Income (DTI)</span>
+              <p id="riskResultDti" class="text-base font-bold font-mono text-on-surface mt-0.5">35.3%</p>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-surface-container-high/30">
+              <span class="text-[10px] text-outline uppercase font-mono">Algorithmic SLA</span>
+              <p class="text-base font-bold font-mono text-secondary mt-0.5">&lt; 2 ms</p>
+            </div>
+          </div>
+
+          <!-- Scoring Factors / Reasons -->
+          <div class="flex flex-col gap-2">
+            <span class="text-xs font-semibold text-on-surface">Evaluation Audit Trail:</span>
+            <ul id="riskResultReasons" class="flex flex-col gap-1.5 text-xs text-on-surface-variant">
+              <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Excellent credit score (&gt;750)</li>
+              <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Healthy debt-to-income balance</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 4: DATA STRUCTURES INSPECTOR -->
+    <!-- ========================================== -->
+    <section id="view-data-structures" class="view-content hidden flex flex-col gap-6 pt-4">
+      <div>
+        <h1 class="text-2xl font-bold text-on-surface">In-Memory Data Structures Inspector</h1>
+        <p class="text-xs text-on-surface-variant">Visual state telemetry of the 5 custom Python algorithms powering FinSight</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 1. Custom Hash Table -->
+        <div class="p-5 rounded-xl bg-surface-container border border-surface-container-high/50 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">data_object</span>
+              <h3 class="font-bold text-sm text-on-surface">1. Hash Table (Separate Chaining)</h3>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container-highest text-primary">O(1) Avg</span>
+          </div>
+          <p class="text-xs text-on-surface-variant">Maps Customer IDs &amp; Loan IDs directly to memory memory objects. Collision resolution via bucket linked lists.</p>
+          
+          <!-- Live Lookup Tool -->
+          <div class="flex gap-2 mt-1">
+            <input id="dsHashSearchInput" placeholder="Enter key (e.g. CUST-1006 or LOAN-2006)" class="flex-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none">
+            <button onclick="testHashTableSearch()" class="px-3 py-2 rounded-lg bg-primary text-on-primary font-semibold text-xs">Lookup</button>
+          </div>
+          <div id="dsHashResult" class="p-2.5 rounded bg-surface-container-low text-xs font-mono text-outline min-h-[48px] flex items-center">
+            Enter a key to execute instant O(1) memory lookup
+          </div>
+        </div>
+
+        <!-- 2. Singly Linked List -->
+        <div class="p-5 rounded-xl bg-surface-container border border-surface-container-high/50 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-secondary">link</span>
+              <h3 class="font-bold text-sm text-on-surface">2. Singly Linked List (Loan History)</h3>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container-highest text-secondary">Append O(1)</span>
+          </div>
+          <p class="text-xs text-on-surface-variant">Preserves chronological borrower repayment history in node pointers without fixed array limits.</p>
+          
+          <div class="flex gap-2 mt-1">
+            <select id="dsLlCustomerSelect" onchange="inspectLinkedList()" class="flex-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg px-3 py-2 text-xs font-mono">
+              <option value="">Select customer to inspect node chain...</option>
+            </select>
+          </div>
+          <div id="dsLlChainContainer" class="p-2.5 rounded bg-surface-container-low text-xs font-mono text-outline overflow-x-auto min-h-[48px] flex items-center gap-2">
+            Select a customer above to view their node pointer chain
+          </div>
+        </div>
+
+        <!-- 3. FIFO Application Queue -->
+        <div class="p-5 rounded-xl bg-surface-container border border-surface-container-high/50 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-tertiary">linear_scale</span>
+              <h3 class="font-bold text-sm text-on-surface">3. FIFO Application Queue</h3>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container-highest text-tertiary">Enqueue/Dequeue O(1)</span>
+          </div>
+          <p class="text-xs text-on-surface-variant">First-In First-Out loan application queue managed by Front (Head) and Rear (Tail) pointers.</p>
+          <div id="dsQueueVisualizer" class="p-3 rounded bg-surface-container-low text-xs font-mono text-outline flex items-center gap-2 overflow-x-auto min-h-[50px]">
+            Loading queue state...
+          </div>
+        </div>
+
+        <!-- 4. Priority Queue (Binary Max-Heap) -->
+        <div class="p-5 rounded-xl bg-surface-container border border-surface-container-high/50 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">account_tree</span>
+              <h3 class="font-bold text-sm text-on-surface">4. Binary Max-Heap Priority Queue</h3>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container-highest text-primary">O(log n)</span>
+          </div>
+          <p class="text-xs text-on-surface-variant">Array-backed complete binary tree prioritizing high-exposure loans for urgent risk review.</p>
+          <div id="dsHeapVisualizer" class="p-3 rounded bg-surface-container-low text-xs font-mono text-outline flex flex-col gap-1 min-h-[50px]">
+            Loading heap array state...
+          </div>
+        </div>
+
+        <!-- 5. Binary Search Tree (BST) -->
+        <div class="p-5 rounded-xl bg-surface-container border border-surface-container-high/50 flex flex-col gap-3 md:col-span-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-secondary">park</span>
+              <h3 class="font-bold text-sm text-on-surface">5. Binary Search Tree (BST Score Index)</h3>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container-highest text-secondary">Search O(log n)</span>
+          </div>
+          <p class="text-xs text-on-surface-variant">Indexes borrowers by Credit Score (300 to 900). Supports logarithmic range querying and sorted in-order traversal.</p>
+          
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-xs text-on-surface-variant">Score Range:</span>
+            <input id="dsBstMin" type="number" value="700" min="300" max="900" class="w-24 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded px-2.5 py-1 text-xs font-mono">
+            <span>to</span>
+            <input id="dsBstMax" type="number" value="850" min="300" max="900" class="w-24 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded px-2.5 py-1 text-xs font-mono">
+            <button onclick="queryBstRange()" class="px-3 py-1.5 rounded bg-secondary text-surface-container-lowest font-semibold text-xs">Query BST Range</button>
+          </div>
+          <div id="dsBstResult" class="p-3 rounded bg-surface-container-low text-xs font-mono text-outline min-h-[50px] overflow-x-auto">
+            Click 'Query BST Range' to traverse the BST
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 5: BORROWERS & MSME DIRECTORY -->
+    <!-- ========================================== -->
+    <section id="view-customers" class="view-content hidden flex flex-col gap-6 pt-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h1 class="text-2xl font-bold text-on-surface">Borrowers &amp; MSME Directory</h1>
+          <p class="text-xs text-on-surface-variant">Customer repository indexed by custom Hash Table and Credit Score BST</p>
+        </div>
+        <button onclick="openNewCustomerModal()" class="px-3.5 py-2 rounded-lg bg-primary-container text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+          <span class="material-symbols-outlined text-sm">person_add</span>
+          <span>Add New Borrower</span>
+        </button>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-lg">search</span>
+          <input id="custSearchInput" oninput="filterCustomerCards()" class="w-full pl-9 pr-4 py-2 rounded-lg bg-surface-container-lowest text-on-surface placeholder:text-outline text-xs focus:outline-none focus:ring-1 focus:ring-primary border border-surface-container-high/40" placeholder="Search by name, customer ID, or phone..." type="text"/>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="setCustFilter('ALL')" id="custFilterAll" class="cust-filter-btn px-3 py-1.5 rounded-full bg-primary text-on-primary text-xs font-medium">All</button>
+          <button onclick="setCustFilter('PERSONAL')" id="custFilterPersonal" class="cust-filter-btn px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-medium">Personal</button>
+          <button onclick="setCustFilter('MSME')" id="custFilterMsme" class="cust-filter-btn px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-medium">MSME</button>
+        </div>
+      </div>
+
+      <!-- Customer Cards Grid -->
+      <div id="customersGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="col-span-full p-8 text-center text-on-surface-variant text-xs">Loading customer directory...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM MOBILE NAVIGATION BAR -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl border-t border-surface-container-high/40 md:hidden">
+    <div class="flex justify-around items-center h-14 px-2">
+      <button onclick="switchTab('dashboard')" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-xl">dashboard</span>
+        <span class="text-[10px] font-medium">Home</span>
+      </button>
+      <button onclick="switchTab('applications')" data-nav="applications" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-xl">assignment</span>
+        <span class="text-[10px] font-medium">Loans</span>
+      </button>
+      <button onclick="switchTab('risk-engine')" data-nav="risk-engine" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-xl">speed</span>
+        <span class="text-[10px] font-medium">Engine</span>
+      </button>
+      <button onclick="switchTab('data-structures')" data-nav="data-structures" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-xl">hub</span>
+        <span class="text-[10px] font-medium">DSA</span>
+      </button>
+      <button onclick="switchTab('customers')" data-nav="customers" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-xl">domain</span>
+        <span class="text-[10px] font-medium">MSME</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- MODAL: NEW LOAN APPLICATION -->
+  <!-- ========================================== -->
+  <div id="newAppModal" class="fixed inset-0 bg-surface-container-lowest/80 backdrop-blur-md z-50 hidden place-items-center p-4">
+    <div class="bg-surface-container border border-surface-container-high rounded-2xl w-full max-w-lg p-6 shadow-2xl relative">
+      <button onclick="closeNewAppModal()" class="absolute right-4 top-4 text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-xl">close</span>
+      </button>
+
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-8 h-8 rounded-lg bg-primary-container/20 text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-base">add_card</span>
+        </div>
+        <div>
+          <h3 class="font-bold text-base text-on-surface">Submit Loan Application</h3>
+          <p class="text-xs text-on-surface-variant">Enqueues into FIFO Queue &amp; evaluates in Risk Engine</p>
+        </div>
+      </div>
+
+      <form id="newAppForm" onsubmit="submitNewApplication(event)" class="flex flex-col gap-3 text-xs">
+        <div>
+          <label class="text-on-surface-variant font-medium">Select Existing Customer</label>
+          <select id="modalCustomerSelect" required class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5">
+            <option value="">Choose borrower...</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-on-surface-variant font-medium">Loan Purpose / Type</label>
+            <select id="modalLoanType" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5">
+              <option value="Working Capital">MSME Working Capital</option>
+              <option value="Machinery Upgrade">MSME Machinery Upgrade</option>
+              <option value="Inventory Expansion">Inventory Expansion</option>
+              <option value="Personal Express">Personal Express Loan</option>
+              <option value="Home Improvement">Home Improvement</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-on-surface-variant font-medium">Loan Amount (₹)</label>
+            <input id="modalLoanAmount" type="number" required min="10000" step="5000" value="500000" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-on-surface-variant font-medium">Tenure (Months)</label>
+            <input id="modalTenure" type="number" required min="3" max="120" value="24" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 font-mono">
+          </div>
+          <div>
+            <label class="text-on-surface-variant font-medium">Interest Rate (% p.a.)</label>
+            <input id="modalInterestRate" type="number" step="0.1" value="10.5" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 font-mono">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-surface-container-high/40">
+          <button type="button" onclick="closeNewAppModal()" class="px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-primary text-on-primary font-semibold shadow-md hover:bg-primary-fixed-dim transition-all">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: ADD NEW BORROWER -->
+  <!-- ========================================== -->
+  <div id="newCustModal" class="fixed inset-0 bg-surface-container-lowest/80 backdrop-blur-md z-50 hidden place-items-center p-4">
+    <div class="bg-surface-container border border-surface-container-high rounded-2xl w-full max-w-lg p-6 shadow-2xl relative">
+      <button onclick="closeNewCustomerModal()" class="absolute right-4 top-4 text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-xl">close</span>
+      </button>
+
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-8 h-8 rounded-lg bg-secondary/20 text-secondary flex items-center justify-center">
+          <span class="material-symbols-outlined text-base">person_add</span>
+        </div>
+        <div>
+          <h3 class="font-bold text-base text-on-surface">Register New Borrower</h3>
+          <p class="text-xs text-on-surface-variant">Syncs to SQLite and indexes into custom Hash Table &amp; BST</p>
+        </div>
+      </div>
+
+      <form id="newCustForm" onsubmit="submitNewCustomer(event)" class="flex flex-col gap-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-on-surface-variant font-medium">Full Name / Entity</label>
+            <input id="modalCustName" type="text" required placeholder="e.g. Ramesh Kumar" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5">
+          </div>
+          <div>
+            <label class="text-on-surface-variant font-medium">Borrower Type</label>
+            <select id="modalCustType" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5">
+              <option value="PERSONAL">Personal Individual</option>
+              <option value="MSME">MSME Enterprise</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-on-surface-variant font-medium">Email Address</label>
+            <input id="modalCustEmail" type="email" required placeholder="borrower@example.com" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5">
+          </div>
+          <div>
+            <label class="text-on-surface-variant font-medium">Phone</label>
+            <input id="modalCustPhone" type="tel" required placeholder="9876543210" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-on-surface-variant font-medium">Monthly Income (₹)</label>
+            <input id="modalCustIncome" type="number" value="75000" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 font-mono">
+          </div>
+          <div>
+            <label class="text-on-surface-variant font-medium">Credit Score (300-900)</label>
+            <input id="modalCustCreditScore" type="number" min="300" max="900" value="760" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-on-surface-variant font-medium">Existing Debt (₹)</label>
+            <input id="modalCustDebt" type="number" value="10000" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 font-mono">
+          </div>
+          <div>
+            <label class="text-on-surface-variant font-medium">Repayment Rate (%)</label>
+            <input id="modalCustRepaymentRate" type="number" min="0" max="100" value="98" class="w-full mt-1 bg-surface-container-lowest text-on-surface border border-surface-container-high/60 rounded-lg p-2.5 font-mono">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-surface-container-high/40">
+          <button type="button" onclick="closeNewCustomerModal()" class="px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-secondary text-surface-container-lowest font-semibold shadow-md hover:bg-secondary/90 transition-all">Register Borrower</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- FRONTEND LOGIC SCRIPT -->
+  <script src="script.js"></script>
+</body>
+</html>
